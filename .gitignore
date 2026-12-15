@@ -1,0 +1,37 @@
+# Credentials, Local Configs, Private Seeds & Deploy Targets (NEVER commit!)
+.env
+.env.*
+config/*.local.*
+!config/*.example
+config/db.local.php
+config/server-deploy.local.bat
+config/server-remote-ip.txt
+database/*.local.sql
+database/*prod*.sql
+database/*private*.sql
+deploy/*.local.*
+
+# OS, Editor & Runtime Artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.vscode/*
+!.vscode/settings.json
+.idea/
+__pycache__/
+*.log
+*.tmp
+*.bak
+*.orig
+*.sqlite
+*.sqlite3
+*.db
+*.tar.gz
+*.zip
+
+# Local Reports, Exports & Screenshots (may contain local environment details)
+*.pdf
+*.docx
+docs/screenshots/
+scratch/

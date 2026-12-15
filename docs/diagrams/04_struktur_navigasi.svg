@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" font-family="'Segoe UI', Arial, sans-serif">
+  <rect width="920" height="430" fill="#ffffff"/>
+
+  <!-- Root -->
+  <rect x="335" y="22" width="250" height="46" rx="10" fill="#1d4ed8"/>
+  <text x="460" y="43" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Halaman Utama (index.php)</text>
+  <text x="460" y="59" text-anchor="middle" font-size="10.5" fill="#dbeafe">Katalog Publik + Floating Pill Navbar</text>
+
+  <!-- Connectors Level 1 -->
+  <g stroke="#334155" stroke-width="1.6" fill="none">
+    <line x1="460" y1="68" x2="460" y2="100"/>
+    <line x1="150" y1="100" x2="770" y2="100"/>
+    <line x1="150" y1="100" x2="150" y2="128"/>
+    <line x1="460" y1="100" x2="460" y2="128"/>
+    <line x1="770" y1="100" x2="770" y2="128"/>
+  </g>
+
+  <!-- Branch 1: Pengunjung -->
+  <rect x="40" y="128" width="220" height="40" rx="8" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>
+  <text x="150" y="152" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Akses Pengunjung</text>
+
+  <g font-size="11.5" fill="#0f172a">
+    <line x1="150" y1="168" x2="150" y2="338" stroke="#64748b" stroke-width="1.4"/>
+    <line x1="150" y1="205" x2="170" y2="205" stroke="#64748b" stroke-width="1.4"/>
+    <rect x="70" y="186" width="160" height="34" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <text x="150" y="207" text-anchor="middle">Detail &amp; Cari Katalog</text>
+
+    <rect x="70" y="232" width="160" height="34" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <text x="150" y="253" text-anchor="middle">Masuk (login.php)</text>
+
+    <rect x="70" y="278" width="160" height="34" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <text x="150" y="299" text-anchor="middle">Daftar (register.php)</text>
+
+    <rect x="70" y="324" width="160" height="34" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+    <text x="150" y="345" text-anchor="middle">Toggle Light / Dark</text>
+  </g>
+
+  <!-- Branch 2: Anggota -->
+  <rect x="350" y="128" width="220" height="40" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="460" y="152" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d4ed8">Akses Anggota</text>
+
+  <g font-size="11.5" fill="#0f172a">
+    <line x1="460" y1="168" x2="460" y2="338" stroke="#64748b" stroke-width="1.4"/>
+    <rect x="360" y="186" width="200" height="34" rx="6" fill="#ffffff" stroke="#93c5fd" stroke-width="1.4"/>
+    <text x="460" y="207" text-anchor="middle">Peminjaman Saya (member/)</text>
+
+    <rect x="360" y="232" width="200" height="34" rx="6" fill="#ffffff" stroke="#93c5fd" stroke-width="1.4"/>
+    <text x="460" y="253" text-anchor="middle">Pinjam Mandiri (borrow.php)</text>
+
+    <rect x="360" y="278" width="200" height="34" rx="6" fill="#ffffff" stroke="#93c5fd" stroke-width="1.4"/>
+    <text x="460" y="299" text-anchor="middle">Profil &amp; Sandi (profile.php)</text>
+
+    <rect x="360" y="324" width="200" height="34" rx="6" fill="#ffffff" stroke="#93c5fd" stroke-width="1.4"/>
+    <text x="460" y="345" text-anchor="middle">Keluar (logout.php)</text>
+  </g>
+
+  <!-- Branch 3: Admin -->
+  <rect x="660" y="128" width="220" height="40" rx="8" fill="#0f172a"/>
+  <text x="770" y="152" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">Akses Admin</text>
+
+  <g font-size="11.5" fill="#0f172a">
+    <line x1="770" y1="168" x2="770" y2="386" stroke="#64748b" stroke-width="1.4"/>
+    <rect x="665" y="186" width="210" height="32" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+    <text x="770" y="206" text-anchor="middle">Dashboard (admin/index.php)</text>
+
+    <rect x="665" y="228" width="210" height="32" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+    <text x="770" y="248" text-anchor="middle">Manajemen Buku (books.php)</text>
+
+    <rect x="665" y="270" width="210" height="32" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+    <text x="770" y="290" text-anchor="middle">Manajemen Pengguna (users.php)</text>
+
+    <rect x="665" y="312" width="210" height="32" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+    <text x="770" y="332" text-anchor="middle">Sirkulasi &amp; Denda (borrowings.php)</text>
+
+    <rect x="665" y="354" width="210" height="32" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+    <text x="770" y="374" text-anchor="middle">Laporan &amp; CSV (reports.php)</text>
+  </g>
+
+  <text x="460" y="412" text-anchor="middle" font-size="11" fill="#475569">Model Navigasi: Struktur Hierarki Berbasis Peran (Role-Based Hierarchical Navigation)</text>
+</svg>

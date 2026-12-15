@@ -1,0 +1,20 @@
+# Security Hardening for Apache / Laragon
+Options -Indexes
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "geolocation=(), camera=(), microphone=()"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(config|database|includes|deploy)(/|$) - [F,L,NC]
+  RewriteRule (^|/)\.(?!well-known) - [F,L]
+  RewriteRule \.(sql|sh|bat|md|log|ini|env|bak|orig|sqlite|sqlite3|pdf|docx)$ - [F,L,NC]
+</IfModule>
+
+<FilesMatch "\.(sql|sh|bat|md|log|ini|env|bak|orig|sqlite|sqlite3)$">
+  Require all denied
+</FilesMatch>

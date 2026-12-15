@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 640" width="920" height="640" font-family="'Segoe UI', Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect width="920" height="640" fill="#ffffff"/>
+
+  <!-- Swimlanes -->
+  <rect x="20" y="20" width="280" height="600" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+  <rect x="300" y="20" width="320" height="600" fill="#f8fafc" stroke="#1e293b" stroke-width="1.5"/>
+  <rect x="620" y="20" width="280" height="600" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+
+  <rect x="20" y="20" width="280" height="36" fill="#eff6ff" stroke="#1e293b" stroke-width="1.5"/>
+  <rect x="300" y="20" width="320" height="36" fill="#eff6ff" stroke="#1e293b" stroke-width="1.5"/>
+  <rect x="620" y="20" width="280" height="36" fill="#eff6ff" stroke="#1e293b" stroke-width="1.5"/>
+
+  <text x="160" y="43" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Anggota</text>
+  <text x="460" y="43" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Sistem (PHP 8 + MySQL)</text>
+  <text x="760" y="43" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Admin (Pustakawan)</text>
+
+  <!-- Start Node -->
+  <circle cx="160" cy="84" r="10" fill="#0f172a"/>
+
+  <!-- Nodes -->
+  <g font-size="11.5" fill="#0f172a" text-anchor="middle">
+    <rect x="65" y="114" width="190" height="40" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="160" y="138" font-weight="600">Login &amp; Pilih Buku di Katalog</text>
+
+    <rect x="355" y="114" width="210" height="44" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="460" y="133" font-weight="600">Validasi Stok Tersedia</text>
+    <text x="460" y="148" font-size="10.5" fill="#475569">&amp; Batas Pinjam (&lt; 3 buku)</text>
+
+    <!-- Decision 1 -->
+    <polygon points="460,184 525,216 460,248 395,216" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+    <text x="460" y="220" font-size="11" font-weight="600">Valid?</text>
+
+    <rect x="65" y="196" width="190" height="40" rx="14" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.4"/>
+    <text x="160" y="220" fill="#b91c1c" font-weight="600">Terima Pesan Penolakan</text>
+
+    <rect x="345" y="280" width="230" height="46" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="460" y="300" font-weight="600">Simpan Transaksi (PDO ACID)</text>
+    <text x="460" y="316" font-size="10.5" fill="#475569">Kurangi stok_tersedia (-1)</text>
+
+    <rect x="65" y="355" width="190" height="44" rx="14" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+    <text x="160" y="374" font-weight="600">Membaca &amp; Mengembalikan</text>
+    <text x="160" y="389" font-size="10.5" fill="#475569">Buku ke Meja Layanan</text>
+
+    <rect x="660" y="355" width="200" height="44" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="760" y="374" font-weight="600">Buka Menu Sirkulasi</text>
+    <text x="760" y="389" font-size="10.5" fill="#475569">&amp; Klik Proses Pengembalian</text>
+
+    <!-- Decision 2 -->
+    <polygon points="460,425 538,460 460,495 382,460" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+    <text x="460" y="457" font-size="11" font-weight="600">Terlambat</text>
+    <text x="460" y="471" font-size="10">&gt; Jatuh Tempo?</text>
+
+    <rect x="655" y="438" width="210" height="46" rx="14" fill="#fefce8" stroke="#a16207" stroke-width="1.5"/>
+    <text x="760" y="458" font-weight="600">Catat Denda (Rp 2.000/hr)</text>
+    <text x="760" y="474" font-size="10.5" fill="#713f12">&amp; Verifikasi Pelunasan</text>
+
+    <rect x="345" y="530" width="230" height="44" rx="14" fill="#f0fdf4" stroke="#15803d" stroke-width="1.5"/>
+    <text x="460" y="549" font-weight="600" fill="#15803d">Status = Dikembalikan</text>
+    <text x="460" y="564" font-size="10.5" fill="#166534">Tambah stok_tersedia (+1)</text>
+  </g>
+
+  <!-- End node -->
+  <circle cx="460" cy="602" r="11" fill="none" stroke="#0f172a" stroke-width="2"/>
+  <circle cx="460" cy="602" r="6" fill="#0f172a"/>
+
+  <!-- Arrows -->
+  <g fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arr)">
+    <line x1="160" y1="94" x2="160" y2="112"/>
+    <line x1="255" y1="134" x2="353" y2="134"/>
+    <line x1="460" y1="158" x2="460" y2="182"/>
+    <line x1="395" y1="216" x2="257" y2="216"/>
+    <line x1="460" y1="248" x2="460" y2="278"/>
+    <path d="M 345 303 L 160 303 L 160 353"/>
+    <line x1="255" y1="377" x2="658" y2="377"/>
+    <path d="M 760 399 L 760 412 L 460 412 L 460 423"/>
+    <line x1="538" y1="460" x2="653" y2="460"/>
+    <line x1="460" y1="495" x2="460" y2="528"/>
+    <path d="M 760 484 L 760 552 L 577 552"/>
+    <line x1="460" y1="574" x2="460" y2="589"/>
+  </g>
+
+  <text x="328" y="209" font-size="10.5" font-weight="600" fill="#b91c1c">Tidak</text>
+  <text x="470" y="267" font-size="10.5" font-weight="600" fill="#15803d">Ya</text>
+  <text x="585" y="452" font-size="10.5" font-weight="600" fill="#a16207">Ya</text>
+  <text x="470" y="516" font-size="10.5" font-weight="600" fill="#15803d">Tidak</text>
+</svg>

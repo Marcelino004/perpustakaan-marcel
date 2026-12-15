@@ -1,0 +1,5 @@
+@echo off
+REM Salin file ini menjadi config\server-deploy.local.bat (file .local.bat diabaikan oleh Git).
+REM Jangan pernah menyimpan IP server atau username SSH asli ke repositori publik.
+set "SERVER_USER=ubuntu_user_anda"
+set "SERVER_IP=100.x.x.x"

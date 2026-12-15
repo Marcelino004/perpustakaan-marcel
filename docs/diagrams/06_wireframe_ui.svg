@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" font-family="'Segoe UI', Arial, sans-serif">
+  <rect width="920" height="420" fill="#ffffff"/>
+
+  <!-- Left Wireframe: Katalog Publik -->
+  <g transform="translate(18, 22)">
+    <text x="215" y="16" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">A. Wireframe Katalog Publik (index.php)</text>
+    <rect y="26" width="430" height="360" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <!-- Floating pill glass navbar -->
+    <rect x="18" y="38" width="394" height="32" rx="16" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4"/>
+    <text x="34" y="58" font-size="10.5" font-weight="700" fill="#0f172a">Pustaka | 020</text>
+    <text x="155" y="58" font-size="9.5" fill="#475569">Katalog   Masuk   Daftar</text>
+    <rect x="315" y="45" width="40" height="18" rx="9" fill="#ffffff" stroke="#64748b"/>
+    <text x="335" y="57" text-anchor="middle" font-size="8.5" fill="#0f172a">Gelap</text>
+    <rect x="361" y="45" width="42" height="18" rx="6" fill="#1d4ed8"/>
+    <text x="382" y="57" text-anchor="middle" font-size="8.5" fill="#ffffff">Masuk</text>
+
+    <!-- Editorial Header + Ledger -->
+    <rect x="18" y="84" width="225" height="66" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="28" y="104" font-size="11" font-weight="700" fill="#0f172a">Katalog Koleksi Perpustakaan</text>
+    <line x1="28" y1="116" x2="215" y2="116" stroke="#94a3b8" stroke-width="2"/>
+    <line x1="28" y1="128" x2="180" y2="128" stroke="#cbd5e1" stroke-width="2"/>
+
+    <rect x="255" y="84" width="157" height="66" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="266" y="102" font-size="9" font-weight="700" fill="#475569">Ringkasan MySQL</text>
+    <text x="266" y="118" font-size="9" fill="#0f172a">Judul | Eksemplar</text>
+    <text x="266" y="134" font-size="9" fill="#0f172a">Kategori | Denda</text>
+
+    <!-- Filter bar -->
+    <rect x="18" y="162" width="394" height="32" rx="6" fill="#ffffff" stroke="#64748b"/>
+    <text x="28" y="182" font-size="9.5" fill="#475569">Cari Judul / ISBN   |  Kategori  |  Status  |  [Cari] [Reset]</text>
+
+    <!-- 3-Column Book Grid -->
+    <g stroke="#cbd5e1" fill="#ffffff">
+      <rect x="18" y="206" width="124" height="122" rx="8"/>
+      <rect x="153" y="206" width="124" height="122" rx="8"/>
+      <rect x="288" y="206" width="124" height="122" rx="8"/>
+    </g>
+    <g font-size="8.5" fill="#475569">
+      <text x="26" y="224" font-weight="700" fill="#1d4ed8">BK-005-001 [Tersedia]</text>
+      <text x="26" y="242" font-weight="700" fill="#0f172a">Judul Buku 1</text>
+      <text x="26" y="256">Penulis &amp; Rak</text>
+      <rect x="74" y="302" width="58" height="18" rx="4" fill="#f1f5f9" stroke="#64748b"/>
+      <text x="103" y="314" text-anchor="middle" fill="#0f172a">Detail</text>
+
+      <text x="161" y="224" font-weight="700" fill="#1d4ed8">BK-005-002 [Tersedia]</text>
+      <text x="161" y="242" font-weight="700" fill="#0f172a">Judul Buku 2</text>
+      <text x="161" y="256">Penulis &amp; Rak</text>
+      <rect x="209" y="302" width="58" height="18" rx="4" fill="#f1f5f9" stroke="#64748b"/>
+      <text x="238" y="314" text-anchor="middle" fill="#0f172a">Detail</text>
+
+      <text x="296" y="224" font-weight="700" fill="#1d4ed8">BK-005-003 [Tersedia]</text>
+      <text x="296" y="242" font-weight="700" fill="#0f172a">Judul Buku 3</text>
+      <text x="296" y="256">Penulis &amp; Rak</text>
+      <rect x="344" y="302" width="58" height="18" rx="4" fill="#f1f5f9" stroke="#64748b"/>
+      <text x="373" y="314" text-anchor="middle" fill="#0f172a">Detail</text>
+    </g>
+
+    <!-- Footer -->
+    <rect x="18" y="344" width="394" height="28" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="215" y="362" text-anchor="middle" font-size="9" fill="#475569">Footer: Info Tarif Denda &amp; Tautan Navigasi Nyata</text>
+  </g>
+
+  <!-- Right Wireframe: Dashboard Admin -->
+  <g transform="translate(472, 22)">
+    <text x="215" y="16" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">B. Wireframe Dashboard Admin (admin/index.php)</text>
+    <rect y="26" width="430" height="360" rx="10" fill="#ffffff" stroke="#1e293b" stroke-width="1.6"/>
+    <!-- Floating pill glass navbar -->
+    <rect x="18" y="38" width="394" height="32" rx="16" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4"/>
+    <text x="30" y="58" font-size="10" font-weight="700" fill="#0f172a">Pustaka</text>
+    <text x="90" y="58" font-size="8.8" fill="#1d4ed8" font-weight="700">Dashboard</text>
+    <text x="148" y="58" font-size="8.8" fill="#475569">Buku  Pengguna  Sirkulasi  Laporan</text>
+    <rect x="364" y="45" width="40" height="18" rx="6" fill="#ffffff" stroke="#64748b"/>
+    <text x="384" y="57" text-anchor="middle" font-size="8.5" fill="#0f172a">Keluar</text>
+
+    <!-- Header + Ledger -->
+    <rect x="18" y="84" width="215" height="64" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="28" y="102" font-size="10.5" font-weight="700" fill="#0f172a">Ringkasan Operasional</text>
+    <rect x="28" y="114" width="76" height="22" rx="5" fill="#1d4ed8"/>
+    <text x="66" y="128" text-anchor="middle" font-size="8.5" fill="#ffffff">Kelola Sirkulasi</text>
+    <rect x="110" y="114" width="66" height="22" rx="5" fill="#ffffff" stroke="#64748b"/>
+    <text x="143" y="128" text-anchor="middle" font-size="8.5" fill="#0f172a">Laporan</text>
+
+    <rect x="245" y="84" width="167" height="64" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="255" y="103" font-size="8.8" font-weight="700" fill="#0f172a">Pinjaman Aktif | Koleksi</text>
+    <text x="255" y="121" font-size="8.8" fill="#0f172a">Anggota Aktif  | Denda</text>
+    <text x="255" y="137" font-size="8" fill="#475569">(Query langsung MySQL)</text>
+
+    <!-- Asymmetric 2-Column Workspace -->
+    <rect x="18" y="162" width="256" height="172" rx="8" fill="#ffffff" stroke="#1e293b"/>
+    <text x="28" y="182" font-size="10" font-weight="700" fill="#0f172a">Antrean Pengembalian Aktif</text>
+    <line x1="18" y1="192" x2="274" y2="192" stroke="#cbd5e1"/>
+    <text x="28" y="210" font-size="8.5" fill="#b91c1c" font-weight="700">TRX-002 | Terlambat | [Kembalikan]</text>
+    <line x1="26" y1="220" x2="266" y2="220" stroke="#e2e8f0"/>
+    <text x="28" y="238" font-size="8.5" fill="#b91c1c" font-weight="700">TRX-004 | Terlambat | [Kembalikan]</text>
+    <line x1="26" y1="248" x2="266" y2="248" stroke="#e2e8f0"/>
+    <text x="28" y="266" font-size="8.5" fill="#a16207">TRX-001 | Dipinjam  | [Kembalikan]</text>
+    <line x1="26" y1="276" x2="266" y2="276" stroke="#e2e8f0"/>
+    <text x="28" y="294" font-size="8.5" fill="#a16207">TRX-003 | Dipinjam  | [Kembalikan]</text>
+
+    <rect x="284" y="162" width="128" height="172" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="294" y="182" font-size="9.5" font-weight="700" fill="#0f172a">Stok Terbatas</text>
+    <rect x="294" y="194" width="108" height="36" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="300" y="210" font-size="8" font-weight="700" fill="#0f172a">Designing Data...</text>
+    <text x="300" y="222" font-size="8" fill="#a16207">Sisa 1/2</text>
+    <rect x="294" y="238" width="108" height="36" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="300" y="254" font-size="8" font-weight="700" fill="#0f172a">JavaScript Guide</text>
+    <text x="300" y="266" font-size="8" fill="#a16207">Sisa 2/3</text>
+
+    <rect x="18" y="344" width="394" height="28" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="215" y="362" text-anchor="middle" font-size="9" fill="#475569">Modal Glass (2/2): Pengembalian &amp; Estimasi Denda Real-Time</text>
+  </g>
+</svg>

@@ -1,0 +1,13 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Salin file ini menjadi config/db.local.php (jangan pernah commit db.local.php ke Git).
+ * Pada server Ubuntu produksi, deploy/deploy-ubuntu.sh akan membuat file ini secara otomatis
+ * dengan kata sandi acak dan izin chmod 640 (root:www-data).
+ */
+define('DB_HOST', '127.0.0.1');
+define('DB_PORT', '3306');
+define('DB_NAME', 'db_perpustakaan_marcel');
+define('DB_USER', 'pustaka_user');
+define('DB_PASS', 'GANTI_DENGAN_PASSWORD_ACAK_YANG_KUAT');
