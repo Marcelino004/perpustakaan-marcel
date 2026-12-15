@@ -45,7 +45,7 @@
 
   <div id="live-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="<?= e(base_url('assets/vendor/bootstrap/bootstrap.bundle.min.js')) ?>" defer></script>
-  <script src="<?= e(base_url('assets/js/app.js')) ?>" defer></script>
+  <script src="<?= e(asset_url('assets/vendor/bootstrap/bootstrap.bundle.min.js')) ?>" defer></script>
+  <script src="<?= e(asset_url('assets/js/app.js')) ?>" defer></script>
 </body>
 </html>

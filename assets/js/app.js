@@ -598,7 +598,8 @@
             errEl.id = errId;
             errEl.className = 'field-error';
             errEl.setAttribute('role', 'alert');
-            field.insertAdjacentElement('afterend', errEl);
+            const anchor = field.closest('.password-field') || field;
+            anchor.insertAdjacentElement('afterend', errEl);
           }
           if (errEl) {
             errEl.textContent = field.validationMessage || 'Kolom ini wajib diisi dengan benar.';

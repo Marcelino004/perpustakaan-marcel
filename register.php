@@ -146,7 +146,7 @@ require __DIR__ . '/includes/header.php';
 
       <form method="post" action="<?= e(base_url('register.php')) ?>" data-validate novalidate>
         <?= csrf_field() ?>
-        <div class="hp-field" aria-hidden="true">
+        <div class="hp-field" hidden style="display:none !important;" aria-hidden="true">
           <label for="regWebsite">Website</label>
           <input type="text" id="regWebsite" name="website_url" tabindex="-1" autocomplete="off">
         </div>

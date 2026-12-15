@@ -60,6 +60,14 @@ function base_url(string $path = ''): string
     return ($base === '' ? '' : $base) . '/' . $clean . $query;
 }
 
+function asset_url(string $path): string
+{
+    $clean = ltrim($path, '/');
+    $fullPath = dirname(__DIR__) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $clean);
+    $ver = is_file($fullPath) ? (string)filemtime($fullPath) : '1';
+    return base_url($clean . '?v=' . $ver);
+}
+
 function is_https_request(): bool
 {
     if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {

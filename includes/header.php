@@ -11,9 +11,9 @@ $flash = get_flash();
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($pageTitle) ?></title>
-  <script src="<?= e(base_url('assets/js/theme-init.js')) ?>"></script>
-  <link rel="stylesheet" href="<?= e(base_url('assets/vendor/bootstrap/bootstrap.min.css')) ?>">
-  <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>">
+  <script src="<?= e(asset_url('assets/js/theme-init.js')) ?>"></script>
+  <link rel="stylesheet" href="<?= e(asset_url('assets/vendor/bootstrap/bootstrap.min.css')) ?>">
+  <link rel="stylesheet" href="<?= e(asset_url('assets/css/style.css')) ?>">
 </head>
 <body>
   <a href="#main-content" class="skip-link">Lewati ke konten utama</a>

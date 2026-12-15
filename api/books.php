@@ -17,6 +17,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
 
 // Gate same-origin SPA requests and reject direct browser navigation or cross-site scraping.
 $secFetchMode = strtolower((string)($_SERVER['HTTP_SEC_FETCH_MODE'] ?? ''));
+$secFetchDest = strtolower((string)($_SERVER['HTTP_SEC_FETCH_DEST'] ?? ''));
 $secFetchSite = strtolower((string)($_SERVER['HTTP_SEC_FETCH_SITE'] ?? ''));
 $requestedWith = strtolower((string)($_SERVER['HTTP_X_REQUESTED_WITH'] ?? ''));
 $hostHeader = strtolower(preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')));
@@ -30,11 +31,16 @@ foreach (['HTTP_ORIGIN', 'HTTP_REFERER'] as $hdr) {
     }
 }
 
-$isDirectNavigate = $secFetchMode === 'navigate';
+$isDirectNavigate = $secFetchMode === 'navigate' || $secFetchDest === 'document';
 $isCrossSite = $secFetchSite !== '' && !in_array($secFetchSite, ['same-origin', 'same-site'], true);
 $isBadOrigin = $originHost !== '' && $hostHeader !== '' && $originHost !== $hostHeader;
+$isSameOriginBrowserFetch = ($secFetchSite === 'same-origin')
+    && in_array($secFetchMode, ['cors', 'same-origin'], true)
+    && !$isDirectNavigate;
+$isSameOriginXhr = ($requestedWith === 'xmlhttprequest')
+    && ($secFetchSite === 'same-origin' || ($originHost !== '' && $originHost === $hostHeader) || in_array($hostHeader, ['localhost', '127.0.0.1'], true));
 
-if ($isDirectNavigate || $isCrossSite || $isBadOrigin || $requestedWith !== 'xmlhttprequest') {
+if ($isDirectNavigate || $isCrossSite || $isBadOrigin || (!$isSameOriginBrowserFetch && !$isSameOriginXhr)) {
     http_response_code(403);
     echo json_encode([
         'ok' => false,
