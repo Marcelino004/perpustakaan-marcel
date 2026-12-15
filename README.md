@@ -2,9 +2,13 @@
 
 Aplikasi web pengelolaan perpustakaan untuk manajemen katalog buku, kategori klasifikasi, pengguna berbasis peran (Admin & Anggota), transaksi sirkulasi peminjaman dan pengembalian berbasis transaksi PDO ACID, perhitungan denda keterlambatan otomatis (Rp 2.000/hari), serta laporan rekapitulasi dan ekspor CSV.
 
-## Alamat Produksi
+## Alamat Produksi & Clean URL
 
-- **Live Web**: `https://igts.my.id/perpustakaan-marcel/`
+- **Katalog Publik**: `https://igts.my.id/perpustakaan-marcel/katalog`
+- **Masuk Akun**: `https://igts.my.id/perpustakaan-marcel/masuk`
+- **Daftar Anggota**: `https://igts.my.id/perpustakaan-marcel/daftar`
+- **Panel Admin**: `/admin/dashboard`, `/admin/buku`, `/admin/pengguna`, `/admin/sirkulasi`, `/admin/laporan`
+- **Panel Anggota**: `/anggota/peminjaman`, `/anggota/profil`
 
 ## Teknologi
 
@@ -33,9 +37,9 @@ Aplikasi web pengelolaan perpustakaan untuk manajemen katalog buku, kategori kla
    ```
 2. Salin `config/db.local.php.example` menjadi `config/db.local.php` lalu sesuaikan kredensial database lokal Anda.
 3. Salin `database/seed.example.sql` menjadi `database/seed.local.sql`, isi hash bcrypt yang dibuat melalui `php -r "echo password_hash('...', PASSWORD_BCRYPT);"`, lalu impor ke `db_perpustakaan_marcel`.
-4. Jalankan melalui Apache Laragon (`http://localhost/perpustakaan-marcel/`) atau terminal VS Code:
+4. Jalankan melalui Apache Laragon (`http://localhost/perpustakaan-marcel/katalog`) atau terminal VS Code:
    ```bash
-   php -S 127.0.0.1:8000
+   php -S 127.0.0.1:8000 router.php
    ```
 
 ## Keamanan Repositori Publik

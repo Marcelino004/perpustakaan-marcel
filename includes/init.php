@@ -29,7 +29,33 @@ function base_url(string $path = ''): string
         return $base === '' ? '/' : $base . '/';
     }
 
-    return ($base === '' ? '' : $base) . '/' . $clean;
+    $query = '';
+    if (str_contains($clean, '?')) {
+        [$clean, $queryPart] = explode('?', $clean, 2);
+        $query = '?' . $queryPart;
+    }
+
+    static $cleanRoutes = [
+        'index.php' => 'katalog',
+        'login.php' => 'masuk',
+        'register.php' => 'daftar',
+        'logout.php' => 'keluar',
+        'admin/index.php' => 'admin/dashboard',
+        'admin/books.php' => 'admin/buku',
+        'admin/users.php' => 'admin/pengguna',
+        'admin/borrowings.php' => 'admin/sirkulasi',
+        'admin/reports.php' => 'admin/laporan',
+        'member/index.php' => 'anggota/peminjaman',
+        'member/profile.php' => 'anggota/profil',
+        'member/borrow.php' => 'anggota/pinjam',
+        'api/books.php' => 'api/books',
+    ];
+
+    if (isset($cleanRoutes[$clean])) {
+        $clean = $cleanRoutes[$clean];
+    }
+
+    return ($base === '' ? '' : $base) . '/' . $clean . $query;
 }
 
 function is_https_request(): bool

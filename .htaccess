@@ -1,4 +1,4 @@
-# Security Hardening for Apache / Laragon
+# Security Hardening & Clean URLs for Apache / Laragon
 Options -Indexes
 
 <IfModule mod_headers.c>
@@ -10,9 +10,75 @@ Options -Indexes
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteRule ^(config|database|includes|deploy)(/|$) - [F,L,NC]
+
+  # Blokir direktori & berkas internal
+  RewriteRule ^(config|database|includes|deploy|docs)(/|$) - [F,L,NC]
+  RewriteRule ^router\.php$ - [F,L,NC]
   RewriteRule (^|/)\.(?!well-known) - [F,L]
   RewriteRule \.(sql|sh|bat|md|log|ini|env|bak|orig|sqlite|sqlite3|pdf|docx)$ - [F,L,NC]
+
+  # Canonical redirect GET .php -> Clean URL
+  RewriteCond %{REQUEST_METHOD} =GET
+  RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.php[\s?] [NC]
+  RewriteRule ^index\.php$ katalog [R=301,L]
+
+  RewriteCond %{REQUEST_METHOD} =GET
+  RewriteCond %{THE_REQUEST} \s/+(.*/)?login\.php[\s?] [NC]
+  RewriteRule ^login\.php$ masuk [R=301,L]
+
+  RewriteCond %{REQUEST_METHOD} =GET
+  RewriteCond %{THE_REQUEST} \s/+(.*/)?register\.php[\s?] [NC]
+  RewriteRule ^register\.php$ daftar [R=301,L]
+
+  RewriteCond %{REQUEST_METHOD} =GET
+  RewriteCond %{THE_REQUEST} \s/+(.*/)?logout\.php[\s?] [NC]
+  RewriteRule ^logout\.php$ keluar [R=301,L]
+
+  RewriteCond %{REQUEST_METHOD} =GET
+  RewriteCond %{THE_REQUEST} \s/+(.*/)?admin/index\.php[\s?] [NC]
+  RewriteRule ^admin/index\.php$ admin/dashboard [R=301,L]
+
+  RewriteCond %{REQUEST_METHOD} =GET
+  RewriteCond %{THE_REQUEST} \s/+(.*/)?admin/books\.php[\s?] [NC]
+  RewriteRule ^admin/books\.php$ admin/buku [R=301,L]
+
+  RewriteCond %{REQUEST_METHOD} =GET
+  RewriteCond %{THE_REQUEST} \s/+(.*/)?admin/users\.php[\s?] [NC]
+  RewriteRule ^admin/users\.php$ admin/pengguna [R=301,L]
+
+  RewriteCond %{REQUEST_METHOD} =GET
+  RewriteCond %{THE_REQUEST} \s/+(.*/)?admin/borrowings\.php[\s?] [NC]
+  RewriteRule ^admin/borrowings\.php$ admin/sirkulasi [R=301,L]
+
+  RewriteCond %{REQUEST_METHOD} =GET
+  RewriteCond %{THE_REQUEST} \s/+(.*/)?admin/reports\.php[\s?] [NC]
+  RewriteRule ^admin/reports\.php$ admin/laporan [R=301,L]
+
+  RewriteCond %{REQUEST_METHOD} =GET
+  RewriteCond %{THE_REQUEST} \s/+(.*/)?member/index\.php[\s?] [NC]
+  RewriteRule ^member/index\.php$ anggota/peminjaman [R=301,L]
+
+  RewriteCond %{REQUEST_METHOD} =GET
+  RewriteCond %{THE_REQUEST} \s/+(.*/)?member/profile\.php[\s?] [NC]
+  RewriteRule ^member/profile\.php$ anggota/profil [R=301,L]
+
+  # Pemetaan Clean URL -> berkas PHP
+  RewriteRule ^$ katalog [R=301,L]
+  RewriteRule ^katalog/?$ index.php [L,QSA]
+  RewriteRule ^masuk/?$ login.php [L,QSA]
+  RewriteRule ^daftar/?$ register.php [L,QSA]
+  RewriteRule ^keluar/?$ logout.php [L,QSA]
+  RewriteRule ^admin/?$ admin/dashboard [R=301,L]
+  RewriteRule ^admin/dashboard/?$ admin/index.php [L,QSA]
+  RewriteRule ^admin/buku/?$ admin/books.php [L,QSA]
+  RewriteRule ^admin/pengguna/?$ admin/users.php [L,QSA]
+  RewriteRule ^admin/sirkulasi/?$ admin/borrowings.php [L,QSA]
+  RewriteRule ^admin/laporan/?$ admin/reports.php [L,QSA]
+  RewriteRule ^anggota/?$ anggota/peminjaman [R=301,L]
+  RewriteRule ^anggota/peminjaman/?$ member/index.php [L,QSA]
+  RewriteRule ^anggota/profil/?$ member/profile.php [L,QSA]
+  RewriteRule ^anggota/pinjam/?$ member/borrow.php [L,QSA]
+  RewriteRule ^api/books/?$ api/books.php [L,QSA]
 </IfModule>
 
 <FilesMatch "\.(sql|sh|bat|md|log|ini|env|bak|orig|sqlite|sqlite3)$">
