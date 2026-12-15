@@ -24,8 +24,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $telepon = trim((string)($_POST['telepon'] ?? ''));
         $alamat = trim((string)($_POST['alamat'] ?? ''));
 
-        if (mb_strlen($nama) < 3) {
-            set_flash('error', 'Nama lengkap minimal 3 karakter.');
+        if (mb_strlen($nama) < 3 || mb_strlen($nama) > 100) {
+            set_flash('error', 'Nama lengkap harus antara 3 sampai 100 karakter.');
+        } elseif (mb_strlen($telepon) > 20) {
+            set_flash('error', 'Nomor telepon maksimal 20 karakter.');
+        } elseif (mb_strlen($alamat) > 500) {
+            set_flash('error', 'Alamat maksimal 500 karakter.');
         } else {
             $upd = $pdo->prepare('UPDATE users SET nama_lengkap = ?, telepon = ?, alamat = ? WHERE id = ?');
             $upd->execute([$nama, $telepon !== '' ? $telepon : null, $alamat !== '' ? $alamat : null, (int)$profile['id']]);
@@ -40,15 +44,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $newPass = (string)($_POST['new_password'] ?? '');
         $confirm = (string)($_POST['confirm_password'] ?? '');
 
-        if (!password_verify($oldPass, $profile['password_hash'])) {
+        $pwBucket = 'chgpw:' . (int)$profile['id'] . ':' . get_client_ip();
+        $pwLimit = rate_limit_status($pdo, $pwBucket, 8, 900);
+
+        if ($pwLimit['blocked']) {
+            $retryMin = (int)ceil($pwLimit['retry_after'] / 60);
+            set_flash('error', 'Terlalu banyak percobaan penggantian kata sandi yang gagal. Coba lagi dalam ' . $retryMin . ' menit.');
+        } elseif (!password_verify($oldPass, $profile['password_hash'])) {
+            rate_limit_hit($pdo, $pwBucket, 900);
             set_flash('error', 'Kata sandi saat ini tidak sesuai.');
-        } elseif (strlen($newPass) < 6) {
-            set_flash('error', 'Kata sandi baru minimal 6 karakter.');
+        } elseif (strlen($newPass) < 6 || strlen($newPass) > 128) {
+            set_flash('error', 'Kata sandi baru harus antara 6 sampai 128 karakter.');
         } elseif ($newPass !== $confirm) {
             set_flash('error', 'Konfirmasi kata sandi baru tidak cocok.');
         } else {
+            rate_limit_clear($pdo, $pwBucket);
             $upd = $pdo->prepare('UPDATE users SET password_hash = ? WHERE id = ?');
-            $upd->execute([password_hash($newPass, PASSWORD_BCRYPT), (int)$profile['id']]);
+            $upd->execute([password_hash($newPass, PASSWORD_BCRYPT, PASSWORD_HASH_OPTIONS), (int)$profile['id']]);
+            session_regenerate_id(true);
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
             set_flash('success', 'Kata sandi akun berhasil diperbarui.');
         }
         redirect(base_url('member/profile.php'));

@@ -20,15 +20,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'create_borrowing') {
             $userId = (int)($_POST['user_id'] ?? 0);
             $bookId = (int)($_POST['book_id'] ?? 0);
-            $tglPinjam = (string)($_POST['tanggal_pinjam'] ?? date('Y-m-d'));
-            $tglTempo = (string)($_POST['tanggal_jatuh_tempo'] ?? date('Y-m-d', strtotime('+' . DEFAULT_LOAN_DAYS . ' days')));
-            $catatan = trim((string)($_POST['catatan'] ?? ''));
+            $tglPinjam = validate_iso_date(trim((string)($_POST['tanggal_pinjam'] ?? date('Y-m-d'))));
+            $tglTempo = validate_iso_date(trim((string)($_POST['tanggal_jatuh_tempo'] ?? date('Y-m-d', strtotime('+' . DEFAULT_LOAN_DAYS . ' days')))));
+            $catatan = mb_substr(trim((string)($_POST['catatan'] ?? '')), 0, 255);
 
-            if ($userId <= 0 || $bookId <= 0 || $tglTempo < $tglPinjam) {
-                throw new RuntimeException('Pilih anggota, buku yang tersedia, dan tanggal jatuh tempo yang valid.');
+            if ($userId <= 0 || $bookId <= 0 || $tglPinjam === null || $tglTempo === null || $tglTempo < $tglPinjam) {
+                throw new RuntimeException('Pilih anggota aktif, buku yang tersedia, serta tanggal pinjam dan jatuh tempo yang valid.');
             }
 
             $pdo->beginTransaction();
+
+            $memberStmt = $pdo->prepare('SELECT id, role, status FROM users WHERE id = ? FOR UPDATE');
+            $memberStmt->execute([$userId]);
+            $member = $memberStmt->fetch();
+            if (!$member || $member['status'] !== 'aktif') {
+                throw new RuntimeException('Anggota tidak ditemukan atau sedang berstatus nonaktif.');
+            }
 
             $bookStmt = $pdo->prepare('SELECT id, judul, stok_tersedia FROM books WHERE id = ? FOR UPDATE');
             $bookStmt->execute([$bookId]);
@@ -62,8 +69,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             set_flash('success', 'Peminjaman ' . $kodeTrx . ' untuk buku "' . $book['judul'] . '" berhasil dicatat.');
         } elseif ($action === 'return') {
             $borrowingId = (int)($_POST['borrowing_id'] ?? 0);
-            $tglKembali = (string)($_POST['tanggal_kembali'] ?? date('Y-m-d'));
+            $tglKembali = validate_iso_date(trim((string)($_POST['tanggal_kembali'] ?? date('Y-m-d'))));
             $bayarSekarang = isset($_POST['bayar_sekarang']) && $_POST['bayar_sekarang'] === '1';
+
+            if ($borrowingId <= 0 || $tglKembali === null) {
+                throw new RuntimeException('Data pengembalian atau format tanggal kembali tidak valid.');
+            }
 
             $pdo->beginTransaction();
 
@@ -73,6 +84,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if (!$loan || $loan['status'] === 'dikembalikan') {
                 throw new RuntimeException('Transaksi tidak ditemukan atau sudah berstatus dikembalikan.');
+            }
+            if ($tglKembali < $loan['tanggal_pinjam']) {
+                throw new RuntimeException('Tanggal pengembalian tidak boleh lebih awal dari tanggal peminjaman.');
             }
 
             $updLoan = $pdo->prepare(
@@ -117,10 +131,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             set_flash('success', $msg);
         } elseif ($action === 'pay_fine') {
             $fineId = (int)($_POST['fine_id'] ?? 0);
+            if ($fineId <= 0) {
+                throw new RuntimeException('ID tagihan denda tidak valid.');
+            }
             $stmt = $pdo->prepare(
                 "UPDATE fines SET status_bayar = 'lunas', tanggal_bayar = NOW() WHERE id = ? AND status_bayar = 'belum_lunas'"
             );
             $stmt->execute([$fineId]);
+            if ($stmt->rowCount() === 0) {
+                throw new RuntimeException('Tagihan denda tidak ditemukan atau sudah berstatus lunas.');
+            }
             set_flash('success', 'Pembayaran denda berhasil ditandai lunas.');
         }
     } catch (Throwable $e) {
@@ -133,14 +153,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect(base_url($redirectTarget));
 }
 
-$q = trim((string)($_GET['q'] ?? ''));
+$q = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 100);
 $statusFilter = (string)($_GET['status'] ?? 'all');
 
 $where = [];
 $params = [];
 if ($q !== '') {
-    $where[] = '(br.kode_transaksi LIKE ? OR u.nama_lengkap LIKE ? OR u.kode_anggota LIKE ? OR b.judul LIKE ?)';
-    $like = '%' . $q . '%';
+    $where[] = "(br.kode_transaksi LIKE ? ESCAPE '!' OR u.nama_lengkap LIKE ? ESCAPE '!' OR u.kode_anggota LIKE ? ESCAPE '!' OR b.judul LIKE ? ESCAPE '!')";
+    $like = '%' . escape_like($q) . '%';
     array_push($params, $like, $like, $like, $like);
 }
 if (in_array($statusFilter, ['dipinjam', 'terlambat', 'dikembalikan'], true)) {

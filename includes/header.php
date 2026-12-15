@@ -11,16 +11,7 @@ $flash = get_flash();
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($pageTitle) ?></title>
-  <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem('pustaka_theme');
-        if (saved === 'dark' || saved === 'light') {
-          document.documentElement.setAttribute('data-theme', saved);
-        }
-      } catch (e) {}
-    })();
-  </script>
+  <script src="<?= e(base_url('assets/js/theme-init.js')) ?>"></script>
   <link rel="stylesheet" href="<?= e(base_url('assets/vendor/bootstrap/bootstrap.min.css')) ?>">
   <link rel="stylesheet" href="<?= e(base_url('assets/css/style.css')) ?>">
 </head>
@@ -99,7 +90,10 @@ $flash = get_flash();
             <span class="avatar-initials" aria-hidden="true"><?= e(user_initials($user['nama_lengkap'])) ?></span>
             <span><?= e($user['nama_lengkap']) ?></span>
           </a>
-          <a class="btn-pro btn-pro-secondary btn-pro-sm d-none d-lg-inline-flex" href="<?= e(base_url('logout.php')) ?>">Keluar</a>
+          <form method="post" action="<?= e(base_url('logout.php')) ?>" class="m-0 d-none d-lg-inline-flex">
+            <?= csrf_field() ?>
+            <button type="submit" class="btn-pro btn-pro-secondary btn-pro-sm">Keluar</button>
+          </form>
         <?php else: ?>
           <a class="btn-pro btn-pro-primary btn-pro-sm d-none d-lg-inline-flex" href="<?= e(base_url('login.php')) ?>">Masuk</a>
         <?php endif; ?>
@@ -124,12 +118,22 @@ $flash = get_flash();
           <li><a class="mobile-drawer-link <?= is_nav_active('admin/borrowings.php') ? 'is-active' : '' ?>" href="<?= e(base_url('admin/borrowings.php')) ?>">Sirkulasi dan Denda</a></li>
           <li><a class="mobile-drawer-link <?= is_nav_active('admin/reports.php') ? 'is-active' : '' ?>" href="<?= e(base_url('admin/reports.php')) ?>">Laporan Rekapitulasi</a></li>
           <li class="mobile-drawer-divider"></li>
-          <li><a class="mobile-drawer-link" href="<?= e(base_url('logout.php')) ?>">Keluar (<?= e($user['nama_lengkap']) ?>)</a></li>
+          <li>
+            <form method="post" action="<?= e(base_url('logout.php')) ?>" class="m-0">
+              <?= csrf_field() ?>
+              <button type="submit" class="mobile-drawer-link">Keluar (<?= e($user['nama_lengkap']) ?>)</button>
+            </form>
+          </li>
         <?php elseif ($user && $user['role'] === 'anggota'): ?>
           <li><a class="mobile-drawer-link <?= is_nav_active('member/index.php') ? 'is-active' : '' ?>" href="<?= e(base_url('member/index.php')) ?>">Peminjaman Saya</a></li>
           <li><a class="mobile-drawer-link <?= is_nav_active('member/profile.php') ? 'is-active' : '' ?>" href="<?= e(base_url('member/profile.php')) ?>">Profil Anggota</a></li>
           <li class="mobile-drawer-divider"></li>
-          <li><a class="mobile-drawer-link" href="<?= e(base_url('logout.php')) ?>">Keluar (<?= e($user['nama_lengkap']) ?>)</a></li>
+          <li>
+            <form method="post" action="<?= e(base_url('logout.php')) ?>" class="m-0">
+              <?= csrf_field() ?>
+              <button type="submit" class="mobile-drawer-link">Keluar (<?= e($user['nama_lengkap']) ?>)</button>
+            </form>
+          </li>
         <?php else: ?>
           <li class="mobile-drawer-divider"></li>
           <li><a class="mobile-drawer-link <?= is_nav_active('login.php') ? 'is-active' : '' ?>" href="<?= e(base_url('login.php')) ?>">Masuk Akun</a></li>

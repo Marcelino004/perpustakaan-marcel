@@ -4,10 +4,9 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/init.php';
 
 $pdo = get_db();
-sync_overdue_borrowings($pdo);
 
-$q = trim((string)($_GET['q'] ?? ''));
-$categoryId = (int)($_GET['category_id'] ?? 0);
+$q = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 100);
+$categoryId = max(0, (int)($_GET['category_id'] ?? 0));
 $availability = (string)($_GET['availability'] ?? 'all');
 $sort = (string)($_GET['sort'] ?? 'title_asc');
 
@@ -25,8 +24,8 @@ $where = [];
 $params = [];
 
 if ($q !== '') {
-    $where[] = '(b.judul LIKE ? OR b.penulis LIKE ? OR b.kode_buku LIKE ? OR b.isbn LIKE ? OR b.penerbit LIKE ?)';
-    $like = '%' . $q . '%';
+    $where[] = "(b.judul LIKE ? ESCAPE '!' OR b.penulis LIKE ? ESCAPE '!' OR b.kode_buku LIKE ? ESCAPE '!' OR b.isbn LIKE ? ESCAPE '!' OR b.penerbit LIKE ? ESCAPE '!')";
+    $like = '%' . escape_like($q) . '%';
     array_push($params, $like, $like, $like, $like, $like);
 }
 
@@ -54,7 +53,7 @@ $sql = 'SELECT b.*, c.nama_kategori, c.kode_kategori
 if ($where) {
     $sql .= ' WHERE ' . implode(' AND ', $where);
 }
-$sql .= ' ORDER BY ' . $orderSql;
+$sql .= ' ORDER BY ' . $orderSql . ' LIMIT 300';
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);

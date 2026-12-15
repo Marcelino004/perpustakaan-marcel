@@ -21,8 +21,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $telepon = trim((string)($_POST['telepon'] ?? ''));
             $alamat = trim((string)($_POST['alamat'] ?? ''));
 
-            if (!preg_match('/^[A-Za-z0-9_.-]{3,30}$/', $username) || $nama === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 6) {
-                throw new RuntimeException('Username (3-30 karakter), nama lengkap, email valid, dan kata sandi minimal 6 karakter wajib diisi.');
+            if (!preg_match('/^[A-Za-z0-9_.-]{3,30}$/', $username) || mb_strlen($nama) < 3 || mb_strlen($nama) > 100 || mb_strlen($email) > 120 || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 6 || strlen($password) > 128) {
+                throw new RuntimeException('Username (3-30 karakter), nama lengkap (3-100 karakter), email valid, dan kata sandi (6-128 karakter) wajib diisi.');
+            }
+            if (mb_strlen($telepon) > 20 || mb_strlen($alamat) > 500) {
+                throw new RuntimeException('Nomor telepon maksimal 20 karakter dan alamat maksimal 500 karakter.');
             }
 
             $kode = generate_member_code($pdo, $role);
@@ -31,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
             );
             $stmt->execute([
-                $kode, $username, $nama, $email, password_hash($password, PASSWORD_BCRYPT),
+                $kode, $username, $nama, $email, password_hash($password, PASSWORD_BCRYPT, PASSWORD_HASH_OPTIONS),
                 $role, $telepon !== '' ? $telepon : null, $alamat !== '' ? $alamat : null, 'aktif',
             ]);
             set_flash('success', 'Pengguna "' . $nama . '" (@' . $username . ') berhasil ditambahkan dengan kode ' . $kode . '.');
@@ -46,16 +49,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $alamat = trim((string)($_POST['alamat'] ?? ''));
             $newPass = (string)($_POST['new_password'] ?? '');
 
-            if ($id <= 0 || !preg_match('/^[A-Za-z0-9_.-]{3,30}$/', $username) || $nama === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                throw new RuntimeException('Username (3-30 karakter), nama lengkap, dan alamat email valid wajib diisi.');
+            if ($id <= 0 || !preg_match('/^[A-Za-z0-9_.-]{3,30}$/', $username) || mb_strlen($nama) < 3 || mb_strlen($nama) > 100 || mb_strlen($email) > 120 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                throw new RuntimeException('Username (3-30 karakter), nama lengkap (3-100 karakter), dan alamat email valid wajib diisi.');
+            }
+            if (mb_strlen($telepon) > 20 || mb_strlen($alamat) > 500) {
+                throw new RuntimeException('Nomor telepon maksimal 20 karakter dan alamat maksimal 500 karakter.');
             }
             if ($me && $id === (int)$me['id'] && ($role !== 'admin' || $status !== 'aktif')) {
                 throw new RuntimeException('Anda tidak dapat menonaktifkan atau mencabut hak akses admin pada akun sendiri.');
             }
 
             if ($newPass !== '') {
-                if (strlen($newPass) < 6) {
-                    throw new RuntimeException('Kata sandi baru minimal 6 karakter.');
+                if (strlen($newPass) < 6 || strlen($newPass) > 128) {
+                    throw new RuntimeException('Kata sandi baru harus antara 6 sampai 128 karakter.');
                 }
                 $stmt = $pdo->prepare(
                     'UPDATE users SET username = ?, nama_lengkap = ?, email = ?, role = ?, status = ?, telepon = ?, alamat = ?, password_hash = ? WHERE id = ?'
@@ -64,9 +70,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $username, $nama, $email, $role, $status,
                     $telepon !== '' ? $telepon : null,
                     $alamat !== '' ? $alamat : null,
-                    password_hash($newPass, PASSWORD_BCRYPT),
+                    password_hash($newPass, PASSWORD_BCRYPT, PASSWORD_HASH_OPTIONS),
                     $id,
                 ]);
+                if ($me && $id === (int)$me['id']) {
+                    session_regenerate_id(true);
+                    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+                }
             } else {
                 $stmt = $pdo->prepare(
                     'UPDATE users SET username = ?, nama_lengkap = ?, email = ?, role = ?, status = ?, telepon = ?, alamat = ? WHERE id = ?'
@@ -82,6 +92,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             set_flash('success', 'Data pengguna "' . $nama . '" berhasil diperbarui.');
         } elseif ($action === 'delete_user') {
             $id = (int)($_POST['user_id'] ?? 0);
+            if ($id <= 0) {
+                throw new RuntimeException('ID pengguna tidak valid.');
+            }
             if ($me && $id === (int)$me['id']) {
                 throw new RuntimeException('Akun admin yang sedang digunakan tidak dapat dihapus.');
             }
@@ -93,6 +106,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $del = $pdo->prepare('DELETE FROM users WHERE id = ?');
             $del->execute([$id]);
+            if ($del->rowCount() === 0) {
+                throw new RuntimeException('Akun pengguna tidak ditemukan.');
+            }
             set_flash('success', 'Akun pengguna berhasil dihapus.');
         }
     } catch (PDOException $e) {
@@ -108,14 +124,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect(base_url('admin/users.php'));
 }
 
-$q = trim((string)($_GET['q'] ?? ''));
+$q = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 100);
 $roleFilter = (string)($_GET['role'] ?? 'all');
 
 $where = [];
 $params = [];
 if ($q !== '') {
-    $where[] = '(username LIKE ? OR nama_lengkap LIKE ? OR email LIKE ? OR kode_anggota LIKE ? OR telepon LIKE ?)';
-    $like = '%' . $q . '%';
+    $where[] = "(username LIKE ? ESCAPE '!' OR nama_lengkap LIKE ? ESCAPE '!' OR email LIKE ? ESCAPE '!' OR kode_anggota LIKE ? ESCAPE '!' OR telepon LIKE ? ESCAPE '!')";
+    $like = '%' . escape_like($q) . '%';
     array_push($params, $like, $like, $like, $like, $like);
 }
 if ($roleFilter === 'admin' || $roleFilter === 'anggota') {

@@ -177,10 +177,15 @@
   }
 
   function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text == null ? '' : String(text);
-    return div.innerHTML;
+    return String(text == null ? '' : text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
+
+  const catalogBooksById = new Map();
 
   function renderCatalogState(kind, title, desc, actionLabel, onAction) {
     if (!catalogState || !catalogGrid) return;
@@ -203,8 +208,10 @@
     if (!catalogGrid || !catalogState) return;
     catalogState.hidden = true;
     catalogGrid.hidden = false;
+    catalogBooksById.clear();
 
     catalogGrid.innerHTML = books.map((book) => {
+      catalogBooksById.set(String(book.id), book);
       const available = Number(book.stok_tersedia) > 0;
       const statusClass = available ? 'status-ok' : 'status-danger';
       const statusText = available
@@ -238,7 +245,7 @@
                   type="button"
                   class="btn-pro btn-pro-secondary btn-pro-sm"
                   data-open-book-detail
-                  data-book='${escapeHtml(JSON.stringify(book))}'
+                  data-book-id="${escapeHtml(book.id)}"
                 >Detail</button>
                 ${canBorrow && available ? `
                   <form method="post" action="${escapeHtml(borrowUrl)}" class="m-0">
@@ -279,7 +286,11 @@
     try {
       const response = await fetch(`${apiUrl}?${params.toString()}`, {
         signal: fetchController.signal,
-        headers: { Accept: 'application/json' },
+        credentials: 'same-origin',
+        headers: {
+          Accept: 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+        },
       });
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
@@ -398,9 +409,17 @@
 
     document.querySelectorAll('[data-open-book-detail]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const raw = btn.getAttribute('data-book');
-        if (!raw) return;
-        const book = JSON.parse(raw);
+        const bookId = btn.getAttribute('data-book-id');
+        let book = bookId ? catalogBooksById.get(bookId) : null;
+        if (!book) {
+          const raw = btn.getAttribute('data-book');
+          if (!raw) return;
+          try {
+            book = JSON.parse(raw);
+          } catch (e) {
+            return;
+          }
+        }
 
         const setText = (id, value) => {
           const el = document.getElementById(id);
@@ -556,6 +575,11 @@
       pendingForm.submit();
     });
   }
+
+  // Print button binding (CSP-compliant, no inline onclick).
+  document.querySelectorAll('[data-print-page]').forEach((btn) => {
+    btn.addEventListener('click', () => window.print());
+  });
 
   // Client-side form validation with accessible error summaries.
   document.querySelectorAll('form[data-validate]').forEach((form) => {

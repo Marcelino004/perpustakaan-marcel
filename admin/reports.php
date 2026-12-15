@@ -7,8 +7,13 @@ require_role('admin');
 $pdo = get_db();
 sync_overdue_borrowings($pdo);
 
-$startDate = (string)($_GET['start_date'] ?? date('Y-m-d', strtotime('-30 days')));
-$endDate = (string)($_GET['end_date'] ?? date('Y-m-d'));
+$defaultStart = date('Y-m-d', strtotime('-30 days'));
+$defaultEnd = date('Y-m-d');
+$startDate = validate_iso_date(isset($_GET['start_date']) ? trim((string)$_GET['start_date']) : null) ?? $defaultStart;
+$endDate = validate_iso_date(isset($_GET['end_date']) ? trim((string)$_GET['end_date']) : null) ?? $defaultEnd;
+if ($startDate > $endDate) {
+    [$startDate, $endDate] = [$endDate, $startDate];
+}
 $status = (string)($_GET['status'] ?? 'all');
 
 $where = ['br.tanggal_pinjam BETWEEN ? AND ?'];
@@ -36,16 +41,26 @@ $stmt->execute($params);
 $rows = $stmt->fetchAll();
 
 if (($_GET['export'] ?? '') === 'csv') {
+    $safeFilename = 'laporan-sirkulasi-' . $startDate . '-sd-' . $endDate . '.csv';
     header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="laporan-sirkulasi-' . $startDate . '-sd-' . $endDate . '.csv"');
+    header('Content-Disposition: attachment; filename="' . $safeFilename . '"');
     $out = fopen('php://output', 'w');
     fputcsv($out, ['Kode Transaksi', 'Tanggal Pinjam', 'Jatuh Tempo', 'Tanggal Kembali', 'Status', 'Kode Anggota', 'Nama Peminjam', 'Kode Buku', 'Judul Buku', 'Kategori', 'Hari Terlambat', 'Total Denda', 'Status Denda']);
     foreach ($rows as $r) {
         fputcsv($out, [
-            $r['kode_transaksi'], $r['tanggal_pinjam'], $r['tanggal_jatuh_tempo'],
-            $r['tanggal_kembali'] ?? '-', $r['status'], $r['kode_anggota'],
-            $r['nama_lengkap'], $r['kode_buku'], $r['judul'], $r['nama_kategori'],
-            $r['hari_terlambat'], $r['total_denda'], $r['status_bayar'],
+            csv_safe_cell($r['kode_transaksi']),
+            csv_safe_cell($r['tanggal_pinjam']),
+            csv_safe_cell($r['tanggal_jatuh_tempo']),
+            csv_safe_cell($r['tanggal_kembali'] ?? '-'),
+            csv_safe_cell($r['status']),
+            csv_safe_cell($r['kode_anggota']),
+            csv_safe_cell($r['nama_lengkap']),
+            csv_safe_cell($r['kode_buku']),
+            csv_safe_cell($r['judul']),
+            csv_safe_cell($r['nama_kategori']),
+            csv_safe_cell($r['hari_terlambat']),
+            csv_safe_cell($r['total_denda']),
+            csv_safe_cell($r['status_bayar']),
         ]);
     }
     fclose($out);
@@ -97,7 +112,7 @@ require __DIR__ . '/../includes/header.php';
   </div>
   <div class="d-flex flex-wrap gap-2 justify-content-lg-end no-print">
     <a class="btn-pro btn-pro-secondary" href="<?= e(base_url('admin/reports.php?' . http_build_query(['start_date' => $startDate, 'end_date' => $endDate, 'status' => $status, 'export' => 'csv']))) ?>">Unduh CSV</a>
-    <button type="button" class="btn-pro btn-pro-primary" onclick="window.print()">Cetak Laporan</button>
+    <button type="button" class="btn-pro btn-pro-primary" data-print-page>Cetak Laporan</button>
   </div>
 </section>
 

@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/includes/init.php';
+send_private_headers();
 
 if (is_logged_in()) {
     redirect(is_admin() ? base_url('admin/index.php') : base_url('member/index.php'));
@@ -18,62 +19,92 @@ $old = [
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
-    $old['username'] = trim((string)($_POST['username'] ?? ''));
-    $old['nama_lengkap'] = trim((string)($_POST['nama_lengkap'] ?? ''));
-    $old['email'] = trim((string)($_POST['email'] ?? ''));
-    $old['telepon'] = trim((string)($_POST['telepon'] ?? ''));
-    $old['alamat'] = trim((string)($_POST['alamat'] ?? ''));
-    $password = (string)($_POST['password'] ?? '');
-    $confirm = (string)($_POST['password_confirm'] ?? '');
 
-    if (!preg_match('/^[A-Za-z0-9_.-]{3,30}$/', $old['username'])) {
-        $errors[] = 'Username harus 3 sampai 30 karakter (huruf, angka, titik, garis bawah, atau tanda hubung).';
-    }
-    if (mb_strlen($old['nama_lengkap']) < 3) {
-        $errors[] = 'Nama lengkap minimal 3 karakter.';
-    }
-    if (!filter_var($old['email'], FILTER_VALIDATE_EMAIL)) {
-        $errors[] = 'Format alamat email tidak valid.';
-    }
-    if (strlen($password) < 6) {
-        $errors[] = 'Kata sandi minimal 6 karakter.';
-    }
-    if ($password !== $confirm) {
-        $errors[] = 'Konfirmasi kata sandi tidak sama.';
-    }
-
-    if (!$errors) {
+    // Anti-bot honeypot field (hidden from real users).
+    $honeypot = trim((string)($_POST['website_url'] ?? ''));
+    if ($honeypot !== '') {
+        http_response_code(400);
+        $errors[] = 'Permintaan pendaftaran tidak valid. Silakan coba lagi.';
+    } else {
         $pdo = get_db();
-        $exists = $pdo->prepare('SELECT username, email FROM users WHERE username = ? OR email = ? LIMIT 1');
-        $exists->execute([$old['username'], $old['email']]);
-        $found = $exists->fetch();
+        $ip = get_client_ip();
+        $regBucket = 'register_ip:' . $ip;
+        $regLimit = rate_limit_status($pdo, $regBucket, 5, 900);
 
-        if ($found) {
-            if (strcasecmp((string)$found['username'], $old['username']) === 0) {
-                $errors[] = 'Username tersebut sudah digunakan. Silakan pilih username lain.';
-            } else {
-                $errors[] = 'Alamat email tersebut sudah terdaftar. Gunakan email lain atau silakan masuk.';
-            }
+        if ($regLimit['blocked']) {
+            $retryMin = (int)ceil($regLimit['retry_after'] / 60);
+            http_response_code(429);
+            header('Retry-After: ' . $regLimit['retry_after']);
+            $errors[] = 'Terlalu banyak pendaftaran dari jaringan Anda. Coba kembali dalam ' . $retryMin . ' menit.';
         } else {
-            $kode = generate_member_code($pdo, 'anggota');
-            $stmt = $pdo->prepare(
-                'INSERT INTO users (kode_anggota, username, nama_lengkap, email, password_hash, role, telepon, alamat, status)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
-            );
-            $stmt->execute([
-                $kode,
-                $old['username'],
-                $old['nama_lengkap'],
-                $old['email'],
-                password_hash($password, PASSWORD_BCRYPT),
-                'anggota',
-                $old['telepon'] !== '' ? $old['telepon'] : null,
-                $old['alamat'] !== '' ? $old['alamat'] : null,
-                'aktif',
-            ]);
+            $old['username'] = trim((string)($_POST['username'] ?? ''));
+            $old['nama_lengkap'] = trim((string)($_POST['nama_lengkap'] ?? ''));
+            $old['email'] = trim((string)($_POST['email'] ?? ''));
+            $old['telepon'] = trim((string)($_POST['telepon'] ?? ''));
+            $old['alamat'] = trim((string)($_POST['alamat'] ?? ''));
+            $password = (string)($_POST['password'] ?? '');
+            $confirm = (string)($_POST['password_confirm'] ?? '');
 
-            set_flash('success', 'Pendaftaran berhasil dengan nomor anggota ' . $kode . '. Silakan masuk menggunakan username atau email Anda.');
-            redirect(base_url('login.php'));
+            $reservedUsernames = [
+                'admin', 'administrator', 'root', 'superuser', 'system',
+                'pustaka', 'pustakawan', 'petugas', 'moderator', 'operator', 'support',
+            ];
+
+            if (!preg_match('/^[A-Za-z0-9_.-]{3,30}$/', $old['username'])) {
+                $errors[] = 'Username harus 3 sampai 30 karakter (huruf, angka, titik, garis bawah, atau tanda hubung).';
+            } elseif (in_array(strtolower($old['username']), $reservedUsernames, true)) {
+                $errors[] = 'Username tersebut tidak tersedia. Silakan pilih username lain.';
+            }
+            if (mb_strlen($old['nama_lengkap']) < 3 || mb_strlen($old['nama_lengkap']) > 100) {
+                $errors[] = 'Nama lengkap harus antara 3 sampai 100 karakter.';
+            }
+            if (mb_strlen($old['email']) > 120 || !filter_var($old['email'], FILTER_VALIDATE_EMAIL)) {
+                $errors[] = 'Format alamat email tidak valid.';
+            }
+            if (mb_strlen($old['telepon']) > 20) {
+                $errors[] = 'Nomor telepon maksimal 20 karakter.';
+            }
+            if (mb_strlen($old['alamat']) > 500) {
+                $errors[] = 'Alamat maksimal 500 karakter.';
+            }
+            if (strlen($password) < 6 || strlen($password) > 128) {
+                $errors[] = 'Kata sandi harus antara 6 sampai 128 karakter.';
+            }
+            if ($password !== $confirm) {
+                $errors[] = 'Konfirmasi kata sandi tidak sama.';
+            }
+
+            if (!$errors) {
+                $exists = $pdo->prepare('SELECT id FROM users WHERE username = ? OR email = ? LIMIT 1');
+                $exists->execute([$old['username'], $old['email']]);
+                $found = $exists->fetch();
+
+                if ($found) {
+                    rate_limit_hit($pdo, $regBucket, 900);
+                    $errors[] = 'Username atau alamat email sudah terdaftar. Gunakan kombinasi lain atau silakan masuk.';
+                } else {
+                    rate_limit_hit($pdo, $regBucket, 900);
+                    $kode = generate_member_code($pdo, 'anggota');
+                    $stmt = $pdo->prepare(
+                        'INSERT INTO users (kode_anggota, username, nama_lengkap, email, password_hash, role, telepon, alamat, status)
+                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                    );
+                    $stmt->execute([
+                        $kode,
+                        $old['username'],
+                        $old['nama_lengkap'],
+                        $old['email'],
+                        password_hash($password, PASSWORD_BCRYPT, PASSWORD_HASH_OPTIONS),
+                        'anggota',
+                        $old['telepon'] !== '' ? $old['telepon'] : null,
+                        $old['alamat'] !== '' ? $old['alamat'] : null,
+                        'aktif',
+                    ]);
+
+                    set_flash('success', 'Pendaftaran berhasil dengan nomor anggota ' . $kode . '. Silakan masuk menggunakan username atau email Anda.');
+                    redirect(base_url('login.php'));
+                }
+            }
         }
     }
 }
@@ -115,6 +146,10 @@ require __DIR__ . '/includes/header.php';
 
       <form method="post" action="<?= e(base_url('register.php')) ?>" data-validate novalidate>
         <?= csrf_field() ?>
+        <div class="hp-field" aria-hidden="true">
+          <label for="regWebsite">Website</label>
+          <input type="text" id="regWebsite" name="website_url" tabindex="-1" autocomplete="off">
+        </div>
 
         <div class="row g-3 mb-3">
           <div class="col-sm-5">

@@ -35,6 +35,7 @@ fi
 
 # Pastikan tidak ada berkas non-produksi atau SQL tertinggal di webroot
 sudo rm -rf "${WEB_ROOT}/database" "${WEB_ROOT}/deploy" "${WEB_ROOT}/docs" "${WEB_ROOT}/.git"
+sudo rm -f "${WEB_ROOT}/router.php"
 sudo find "${WEB_ROOT}" -type f \( -iname '*.sql' -o -iname '*.sh' -o -iname '*.bat' -o -iname '*.md' -o -iname '*.bak' -o -iname '*.pdf' -o -iname '*.docx' \) -delete
 
 echo "============================================================"

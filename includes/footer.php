@@ -13,7 +13,10 @@
           <a href="<?= e(is_admin() ? base_url('admin/index.php') : base_url('member/index.php')) ?>">
             <?= is_admin() ? 'Panel Admin' : 'Peminjaman Saya' ?>
           </a>
-          <a href="<?= e(base_url('logout.php')) ?>">Keluar</a>
+          <form method="post" action="<?= e(base_url('logout.php')) ?>" class="m-0 d-inline-flex">
+            <?= csrf_field() ?>
+            <button type="submit" class="footer-link-btn">Keluar</button>
+          </form>
         <?php else: ?>
           <a href="<?= e(base_url('login.php')) ?>">Masuk</a>
           <a href="<?= e(base_url('register.php')) ?>">Daftar Anggota</a>

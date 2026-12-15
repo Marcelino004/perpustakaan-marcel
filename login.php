@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/includes/init.php';
+send_private_headers();
 
 if (is_logged_in()) {
     redirect(is_admin() ? base_url('admin/index.php') : base_url('member/index.php'));
@@ -12,34 +13,71 @@ $identifierInput = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
-    $identifierInput = trim((string)($_POST['identifier'] ?? $_POST['email'] ?? ''));
+    $identifierInput = mb_substr(trim((string)($_POST['identifier'] ?? $_POST['email'] ?? '')), 0, 120);
     $password = (string)($_POST['password'] ?? '');
 
     if ($identifierInput === '' || $password === '') {
         $error = 'Username atau email serta kata sandi wajib diisi.';
+    } elseif (strlen($password) > 128) {
+        $error = 'Username, email, atau kata sandi tidak sesuai. Periksa kembali kredensial Anda.';
     } else {
         $pdo = get_db();
-        $stmt = $pdo->prepare('SELECT * FROM users WHERE username = ? OR email = ? LIMIT 1');
-        $stmt->execute([$identifierInput, $identifierInput]);
-        $account = $stmt->fetch();
+        $ip = get_client_ip();
+        $ipBucket = 'login_ip:' . $ip;
+        $idBucket = 'login_id:' . $ip . ':' . strtolower($identifierInput);
 
-        if (!$account || !password_verify($password, $account['password_hash'])) {
-            $error = 'Username, email, atau kata sandi tidak sesuai. Periksa kembali kredensial Anda.';
-        } elseif ($account['status'] !== 'aktif') {
-            $error = 'Akun Anda sedang berstatus nonaktif. Hubungi petugas perpustakaan.';
+        $ipLimit = rate_limit_status($pdo, $ipBucket, 25, 900);
+        $idLimit = rate_limit_status($pdo, $idBucket, 8, 900);
+
+        if ($ipLimit['blocked'] || $idLimit['blocked']) {
+            $retrySec = max($ipLimit['retry_after'], $idLimit['retry_after']);
+            $retryMin = (int)ceil($retrySec / 60);
+            http_response_code(429);
+            header('Retry-After: ' . $retrySec);
+            $error = 'Terlalu banyak percobaan masuk yang gagal. Silakan coba kembali dalam ' . $retryMin . ' menit.';
         } else {
-            session_regenerate_id(true);
-            $_SESSION['user'] = [
-                'id' => (int)$account['id'],
-                'kode_anggota' => $account['kode_anggota'],
-                'username' => $account['username'],
-                'nama_lengkap' => $account['nama_lengkap'],
-                'email' => $account['email'],
-                'role' => $account['role'],
-            ];
+            $stmt = $pdo->prepare('SELECT * FROM users WHERE username = ? OR email = ? LIMIT 1');
+            $stmt->execute([$identifierInput, $identifierInput]);
+            $account = $stmt->fetch();
 
-            set_flash('success', 'Selamat datang, ' . $account['nama_lengkap'] . '.');
-            redirect($account['role'] === 'admin' ? base_url('admin/index.php') : base_url('member/index.php'));
+            // Constant-cost fallback hash prevents timing-based account enumeration.
+            $dummyHash = '$2y$12$' . str_repeat('A', 53);
+            $hashToCheck = $account ? (string)$account['password_hash'] : $dummyHash;
+            $passwordValid = password_verify($password, $hashToCheck);
+
+            if (!$account || !$passwordValid) {
+                rate_limit_hit($pdo, $ipBucket, 900);
+                rate_limit_hit($pdo, $idBucket, 900);
+                $error = 'Username, email, atau kata sandi tidak sesuai. Periksa kembali kredensial Anda.';
+            } elseif ($account['status'] !== 'aktif') {
+                rate_limit_hit($pdo, $idBucket, 900);
+                $error = 'Akun Anda sedang berstatus nonaktif. Hubungi petugas perpustakaan.';
+            } else {
+                rate_limit_clear($pdo, $idBucket);
+
+                if (password_needs_rehash((string)$account['password_hash'], PASSWORD_BCRYPT, PASSWORD_HASH_OPTIONS)) {
+                    $rehashStmt = $pdo->prepare('UPDATE users SET password_hash = ? WHERE id = ?');
+                    $rehashStmt->execute([
+                        password_hash($password, PASSWORD_BCRYPT, PASSWORD_HASH_OPTIONS),
+                        (int)$account['id'],
+                    ]);
+                }
+
+                session_regenerate_id(true);
+                $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+                $_SESSION['last_activity'] = time();
+                $_SESSION['user'] = [
+                    'id' => (int)$account['id'],
+                    'kode_anggota' => $account['kode_anggota'],
+                    'username' => $account['username'],
+                    'nama_lengkap' => $account['nama_lengkap'],
+                    'email' => $account['email'],
+                    'role' => $account['role'],
+                ];
+
+                set_flash('success', 'Selamat datang, ' . $account['nama_lengkap'] . '.');
+                redirect($account['role'] === 'admin' ? base_url('admin/index.php') : base_url('member/index.php'));
+            }
         }
     }
 }

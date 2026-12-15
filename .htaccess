@@ -2,10 +2,12 @@
 Options -Indexes
 
 <IfModule mod_headers.c>
+  Header always unset X-Powered-By
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "geolocation=(), camera=(), microphone=()"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
 </IfModule>
 
 <IfModule mod_rewrite.c>
@@ -13,6 +15,7 @@ Options -Indexes
 
   # Blokir direktori & berkas internal
   RewriteRule ^(config|database|includes|deploy|docs)(/|$) - [F,L,NC]
+  RewriteRule ^assets/.*\.php$ - [F,L,NC]
   RewriteRule ^router\.php$ - [F,L,NC]
   RewriteRule (^|/)\.(?!well-known) - [F,L]
   RewriteRule \.(sql|sh|bat|md|log|ini|env|bak|orig|sqlite|sqlite3|pdf|docx)$ - [F,L,NC]

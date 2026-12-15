@@ -22,6 +22,14 @@ if ($bookId <= 0) {
 try {
     $pdo->beginTransaction();
 
+    // Lock member row first to serialize concurrent borrow requests and verify live active status.
+    $userLockStmt = $pdo->prepare('SELECT id, status FROM users WHERE id = ? FOR UPDATE');
+    $userLockStmt->execute([(int)$user['id']]);
+    $lockedUser = $userLockStmt->fetch();
+    if (!$lockedUser || $lockedUser['status'] !== 'aktif') {
+        throw new RuntimeException('Akun keanggotaan Anda tidak aktif dan tidak dapat meminjam buku.');
+    }
+
     $activeStmt = $pdo->prepare("SELECT COUNT(*) FROM borrowings WHERE user_id = ? AND status IN ('dipinjam', 'terlambat')");
     $activeStmt->execute([(int)$user['id']]);
     if ((int)$activeStmt->fetchColumn() >= 3) {

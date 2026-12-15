@@ -20,11 +20,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $tahun = (int)($_POST['tahun_terbit'] ?? date('Y'));
             $categoryId = (int)($_POST['category_id'] ?? 0);
             $rak = trim((string)($_POST['lokasi_rak'] ?? ''));
-            $stokTotal = max(1, (int)($_POST['stok_total'] ?? 1));
+            $stokTotal = max(1, min(10000, (int)($_POST['stok_total'] ?? 1)));
             $deskripsi = trim((string)($_POST['deskripsi'] ?? ''));
+            $maxYear = (int)date('Y') + 1;
 
             if ($kode === '' || $isbn === '' || $judul === '' || $penulis === '' || $penerbit === '' || $categoryId <= 0 || $rak === '') {
                 throw new RuntimeException('Semua kolom wajib buku harus dilengkapi.');
+            }
+            if ($tahun < 1901 || $tahun > $maxYear) {
+                throw new RuntimeException('Tahun terbit harus berada antara 1901 hingga ' . $maxYear . '.');
+            }
+            if (mb_strlen($kode) > 25 || mb_strlen($isbn) > 25 || mb_strlen($judul) > 180 || mb_strlen($penulis) > 120 || mb_strlen($penerbit) > 100 || mb_strlen($rak) > 30) {
+                throw new RuntimeException('Panjang data buku melebihi batas kolom yang diizinkan.');
             }
 
             $stmt = $pdo->prepare(
@@ -47,12 +54,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $tahun = (int)($_POST['tahun_terbit'] ?? date('Y'));
             $categoryId = (int)($_POST['category_id'] ?? 0);
             $rak = trim((string)($_POST['lokasi_rak'] ?? ''));
-            $stokTotal = max(1, (int)($_POST['stok_total'] ?? 1));
+            $stokTotal = max(1, min(10000, (int)($_POST['stok_total'] ?? 1)));
             $stokTersedia = max(0, min($stokTotal, (int)($_POST['stok_tersedia'] ?? 0)));
             $deskripsi = trim((string)($_POST['deskripsi'] ?? ''));
+            $maxYear = (int)date('Y') + 1;
 
-            if ($id <= 0 || $kode === '' || $isbn === '' || $judul === '' || $penulis === '') {
+            if ($id <= 0 || $kode === '' || $isbn === '' || $judul === '' || $penulis === '' || $penerbit === '' || $categoryId <= 0 || $rak === '') {
                 throw new RuntimeException('Data pembaruan buku tidak lengkap.');
+            }
+            if ($tahun < 1901 || $tahun > $maxYear) {
+                throw new RuntimeException('Tahun terbit harus berada antara 1901 hingga ' . $maxYear . '.');
+            }
+            if (mb_strlen($kode) > 25 || mb_strlen($isbn) > 25 || mb_strlen($judul) > 180 || mb_strlen($penulis) > 120 || mb_strlen($penerbit) > 100 || mb_strlen($rak) > 30) {
+                throw new RuntimeException('Panjang data buku melebihi batas kolom yang diizinkan.');
             }
 
             $stmt = $pdo->prepare(
@@ -69,6 +83,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             set_flash('success', 'Data buku "' . $judul . '" berhasil diperbarui.');
         } elseif ($action === 'delete_book') {
             $id = (int)($_POST['book_id'] ?? 0);
+            if ($id <= 0) {
+                throw new RuntimeException('ID buku tidak valid.');
+            }
             $check = $pdo->prepare('SELECT COUNT(*) FROM borrowings WHERE book_id = ?');
             $check->execute([$id]);
             if ((int)$check->fetchColumn() > 0) {
@@ -77,13 +94,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $del = $pdo->prepare('DELETE FROM books WHERE id = ?');
             $del->execute([$id]);
+            if ($del->rowCount() === 0) {
+                throw new RuntimeException('Data buku tidak ditemukan.');
+            }
             set_flash('success', 'Data buku berhasil dihapus dari katalog.');
         } elseif ($action === 'create_category') {
             $kodeKat = strtoupper(trim((string)($_POST['kode_kategori'] ?? '')));
             $namaKat = trim((string)($_POST['nama_kategori'] ?? ''));
             $descKat = trim((string)($_POST['deskripsi_kategori'] ?? ''));
-            if ($kodeKat === '' || $namaKat === '') {
-                throw new RuntimeException('Kode dan nama kategori wajib diisi.');
+            if ($kodeKat === '' || $namaKat === '' || mb_strlen($kodeKat) > 15 || mb_strlen($namaKat) > 80 || mb_strlen($descKat) > 255) {
+                throw new RuntimeException('Kode (maks. 15 karakter) dan nama kategori (maks. 80 karakter) wajib diisi dengan benar.');
             }
             $stmt = $pdo->prepare('INSERT INTO categories (kode_kategori, nama_kategori, deskripsi) VALUES (?, ?, ?)');
             $stmt->execute([$kodeKat, $namaKat, $descKat !== '' ? $descKat : null]);
@@ -102,16 +122,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect(base_url('admin/books.php'));
 }
 
-$q = trim((string)($_GET['q'] ?? ''));
-$categoryId = (int)($_GET['category_id'] ?? 0);
+$q = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 100);
+$categoryId = max(0, (int)($_GET['category_id'] ?? 0));
 
 $categories = $pdo->query('SELECT * FROM categories ORDER BY nama_kategori ASC')->fetchAll();
 
 $where = [];
 $params = [];
 if ($q !== '') {
-    $where[] = '(b.judul LIKE ? OR b.penulis LIKE ? OR b.kode_buku LIKE ? OR b.isbn LIKE ?)';
-    $like = '%' . $q . '%';
+    $where[] = "(b.judul LIKE ? ESCAPE '!' OR b.penulis LIKE ? ESCAPE '!' OR b.kode_buku LIKE ? ESCAPE '!' OR b.isbn LIKE ? ESCAPE '!')";
+    $like = '%' . escape_like($q) . '%';
     array_push($params, $like, $like, $like, $like);
 }
 if ($categoryId > 0) {

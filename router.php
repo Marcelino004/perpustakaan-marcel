@@ -13,16 +13,29 @@ if (PHP_SAPI !== 'cli-server') {
 $uriPath = (string)(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/');
 $trimmed = trim($uriPath, '/');
 
-// Blokir akses langsung ke folder internal
-if (preg_match('#^(config|database|includes|deploy|docs)(/|$)#i', $trimmed)) {
+// Blokir akses langsung ke folder internal, dotfiles, dan file non-publik
+if (
+    preg_match('#^(config|database|includes|deploy|docs)(/|$)#i', $trimmed) ||
+    preg_match('#(^|/)\.(?!well-known)#', $trimmed)
+) {
     http_response_code(403);
     exit('403 Forbidden');
 }
 
-// Layani aset statis secara langsung
-$fullPath = __DIR__ . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $trimmed);
-if ($trimmed !== '' && is_file($fullPath) && !str_ends_with(strtolower($trimmed), '.php')) {
-    return false;
+// Layani aset statis HANYA dari direktori assets/ dengan verifikasi realpath
+$assetsRoot = realpath(__DIR__ . DIRECTORY_SEPARATOR . 'assets');
+if ($assetsRoot !== false && str_starts_with(strtolower($trimmed), 'assets/')) {
+    $candidate = realpath(__DIR__ . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $trimmed));
+    if (
+        $candidate !== false &&
+        str_starts_with($candidate, $assetsRoot . DIRECTORY_SEPARATOR) &&
+        is_file($candidate) &&
+        !str_ends_with(strtolower($candidate), '.php')
+    ) {
+        return false;
+    }
+    http_response_code(404);
+    exit('404 Not Found');
 }
 
 $routes = [
